@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "store-inventory"
 version = "0.1.0"
-description = "Складський облік невеликого магазину"
+description = "Store inventory management"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -29,6 +29,7 @@ dev = [
     "httpx>=0.27.0",
     "mypy>=1.11.0",
     "ruff>=0.6.0",
+    "types-openpyxl>=3.1.5",
 ]
 
 [project.scripts]
@@ -46,6 +47,8 @@ select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC"]
 
 [tool.mypy]
 python_version = "3.11"
+mypy_path = "src"
+explicit_package_bases = true
 strict = true
 warn_return_any = true
 warn_unused_configs = true
@@ -53,4 +56,6 @@ plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["src"]
 testpaths = ["tests"]
