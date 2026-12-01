@@ -1,13 +1,14 @@
 import logging
 import sys
+from collections.abc import MutableMapping
 from typing import Any
 
 import structlog
 
 
 def _mask_sensitive_data(
-    _: Any, __: str, event_dict: dict[str, Any]
-) -> dict[str, Any]:
+    _: Any, __: str, event_dict: MutableMapping[str, Any]
+) -> MutableMapping[str, Any]:
     sensitive_keys = {"password", "secret", "token", "authorization", "database_url"}
     for key in list(event_dict.keys()):
         if key.lower() in sensitive_keys:
