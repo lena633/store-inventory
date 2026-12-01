@@ -1,0 +1,2 @@
+[console_scripts]
+store-cli = store_inventory.cli:app
