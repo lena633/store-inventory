@@ -34,7 +34,7 @@ class SalesService:
         merged_quantities: dict[int, int] = {}
         for line in lines:
             if line.quantity <= 0:
-                raise DomainValidationError("Кількість товару для продажу має бути більшою за нуль.")
+                raise DomainValidationError("Кількість товару має бути більшою за нуль.")
             merged_quantities[line.product_id] = (
                 merged_quantities.get(line.product_id, 0) + line.quantity
             )

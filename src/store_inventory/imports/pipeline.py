@@ -34,7 +34,7 @@ class ImportStats:
 
 
 def _iter_raw_rows(file_path: Path, max_retries: int = 3) -> Iterator[dict[str, Any]]:
-    """Ледаче читання рядків із CSV або XLSX із повторними спробами при тимчасових помилках."""
+    """Ледаче читання рядків із CSV або XLSX із повторними спробами при помилках."""
     attempt = 0
     while True:
         try:
@@ -88,7 +88,7 @@ def lazy_parse_supplier_price(
     default_supplier: str,
     stats: ImportStats,
 ) -> Iterator[SupplierPriceRow]:
-    """Конвеєрний генератор: валідує та нормалізує записи по одному без завантаження всього файлу."""
+    """Конвеєрний генератор: валідує записи по одному без завантаження всього файлу."""
     for line_num, raw in enumerate(_iter_raw_rows(file_path), start=2):
         try:
             sku = str(raw.get("sku") or "").strip().upper()
