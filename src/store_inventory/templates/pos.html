@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Каса — Оформлення продажу{% endblock %}
+{% block content %}
+<div class="grid">
+    <div class="card">
+        <h2>Оформити продаж покупцю</h2>
+        <form method="post" action="/web/sales">
+            <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+            <label>Оберіть товар зі складу</label>
+            <select name="product_id" required>
+                {% for item in products %}
+                    <option value="{{ item.id }}" {% if item.stock_qty == 0 %}disabled{% endif %}>
+                        [{{ item.sku }}] {{ item.name }} — {{ "%.2f"|format(item.sale_price) }} грн ({{ item.stock_qty }} шт.)
+                    </option>
+                {% endfor %}
+            </select>
+            <label>Кількість (шт.)</label>
+            <input name="quantity" type="number" min="1" value="1" required>
+            <button type="submit">Провести чек та списати залишок</button>
+        </form>
+    </div>
+    {% if receipt %}
+    <div class="card">
+        <h2>Фіскальний чек №{{ receipt.id }}</h2>
+        <p>Ключ операції: <code>{{ receipt.idempotency_key }}</code></p>
+        <table>
+            <thead><tr><th>Товар</th><th>К-сть</th><th>Ціна</th><th>Сума</th></tr></thead>
+            <tbody>
+                {% for line in receipt.items %}
+                <tr>
+                    <td>{{ line.product_name }} ({{ line.sku }})</td>
+                    <td>{{ line.quantity }}</td>
+                    <td>{{ "%.2f"|format(line.unit_price) }} грн</td>
+                    <td>{{ "%.2f"|format(line.subtotal) }} грн</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <h3 style="text-align:right;">До сплати: {{ "%.2f"|format(receipt.total_amount) }} грн</h3>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

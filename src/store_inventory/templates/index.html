@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Каталог товарів — Складський облік{% endblock %}
+{% block content %}
+<div class="grid">
+    <div class="card">
+        <h2>Додати новий товар</h2>
+        <form method="post" action="/web/products">
+            <div class="row-2">
+                <div><label>Артикул (SKU)</label><input name="sku" placeholder="MILK-099" required></div>
+                <div><label>Категорія</label><input name="category" placeholder="Молочні" required></div>
+            </div>
+            <label>Найменування товару</label><input name="name" placeholder="Молоко 2.5%, 1 л" required>
+            <div class="row-2">
+                <div><label>Закупівельна ціна (грн)</label><input name="purchase_price" type="number" step="0.01" min="0" required></div>
+                <div><label>Роздрібна ціна (грн)</label><input name="sale_price" type="number" step="0.01" min="0.01" required></div>
+            </div>
+            <div class="row-2">
+                <div><label>Залишок (шт.)</label><input name="stock_qty" type="number" min="0" value="0" required></div>
+                <div><label>Постачальник</label><input name="supplier_name" placeholder="ТОВ АгроСвіт" required></div>
+            </div>
+            <button type="submit">Зберегти товар</button>
+        </form>
+    </div>
+    <div class="card">
+        <h2>Імпорт прайс-листа (.csv / .xlsx)</h2>
+        <form method="post" action="/web/imports" enctype="multipart/form-data">
+            <label>Постачальник за замовчуванням</label>
+            <input name="default_supplier" value="Основний постачальник" required>
+            <label>Файл прайс-листа</label>
+            <input name="file" type="file" accept=".csv,.xlsx" required>
+            <button type="submit">Завантажити прайс-лист</button>
+        </form>
+    </div>
+</div>
+<div class="card">
+    <h2>Залишки на складі (всього позицій: {{ total }})</h2>
+    <form method="get" action="/" class="row-2" style="margin-bottom: 1rem;">
+        <input name="search" value="{{ search or '' }}" placeholder="Пошук за назвою або SKU" style="margin:0;">
+        <div style="display:flex; gap:0.5rem;">
+            <input name="category" value="{{ category or '' }}" placeholder="Категорія" style="margin:0;">
+            <button type="submit">Знайти</button>
+            {% if search or category %}<a href="/" class="btn btn-secondary">Скинути</a>{% endif %}
+        </div>
+    </form>
+    <table>
+        <thead>
+            <tr><th>SKU</th><th>Товар</th><th>Категорія</th><th>Закупівля</th><th>Роздріб</th><th>Залишок</th><th>Постачальник</th></tr>
+        </thead>
+        <tbody>
+            {% for item in products %}
+            <tr>
+                <td><strong>{{ item.sku }}</strong></td>
+                <td>{{ item.name }}</td>
+                <td>{{ item.category }}</td>
+                <td>{{ "%.2f"|format(item.purchase_price) }} грн</td>
+                <td><strong>{{ "%.2f"|format(item.sale_price) }} грн</strong></td>
+                <td>
+                    {% if item.stock_qty == 0 %}<span class="badge badge-zero">0 шт.</span>
+                    {% elif item.stock_qty <= 10 %}<span class="badge badge-low">{{ item.stock_qty }} шт.</span>
+                    {% else %}<span class="badge badge-ok">{{ item.stock_qty }} шт.</span>{% endif %}
+                </td>
+                <td>{{ item.supplier_name }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7">Товарів за вашим запитом не знайдено.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
